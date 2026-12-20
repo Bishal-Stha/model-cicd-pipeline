@@ -10,22 +10,22 @@ A small FastAPI service that predicts insurance premiums from **synthetic** samp
 | `GET` | `/model-info` | Model type, seed, split sizes, holdout metrics, and feature names |
 | `POST` | `/predict` | Returns estimated annual premium (USD, synthetic demo); invalid inputs return `422` |
 
-## Tests
+## Container & Smoke Test
 
-Run locally with:
+- `Dockerfile`: Pinned `python:3.11-slim`, runtime-only dependencies, non-root `app` user, model artifact pre-built during image build (`python -m app.train_fixture`), stdlib `HEALTHCHECK`, and no secrets baked in.
+- `.dockerignore`: Excludes tests, caches, `.env`, `.git`, and dev configs from the build context.
+- `scripts/smoke_test.py`: Stdlib smoke script verifying `/health`, `/model-info`, golden non-smoker/smoker `/predict` responses (schema, range, smoker > non-smoker), and `422` rejection on invalid input.
+
+```bash
+python scripts/smoke_test.py --base-url http://127.0.0.1:8000
+```
+
+## Tests
 
 ```bash
 python -m pytest -v --cov=app --cov-report=term-missing
 ```
 
-Latest run: **20 passed in 1.91s**, **99% coverage** across `app/` (`tests/test_api.py` and `tests/test_model.py`).
+Latest run: **20 passed in 1.91s**, **99% coverage** across `app/`.
 
-## What's in the repo so far
-
-- `app/train_fixture.py`: Deterministic trainer (`SEED=42`) generating 1,200 synthetic records and fitting a scikit-learn `ColumnTransformer` + `Ridge` pipeline (`r2_test=0.9957`, `mae_test=354.18` on the 240-row holdout split).
-- `app/schemas.py`: Strict Pydantic v2 schemas (`extra="forbid"`, numeric bounds).
-- `app/model.py`: Model loader and prediction wrapper.
-- `app/main.py`: FastAPI app with lifespan model loading.
-- `tests/`: API and model tests covering health, metadata, golden inputs, determinism, boundary values, invalid payloads (`422`), and unloaded-model errors (`503`).
-
-Next milestones: hardened Dockerfile + smoke test, and GitHub Actions workflow.
+Next milestone: GitHub Actions workflow (`ci.yml`) and `pyproject.toml` lint config.
