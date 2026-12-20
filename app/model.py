@@ -50,7 +50,9 @@ class ModelService:
         bundle = joblib.load(self.model_path)
         self._pipeline = bundle["pipeline"]
         self._metadata = dict(bundle["metadata"])
-        self.model_version = str(self._metadata.get("model_version", self.model_version))
+        self.model_version = str(
+            self._metadata.get("model_version", self.model_version)
+        )
 
     def predict(self, payload: InsuranceInput) -> float:
         """Return a non-negative predicted annual premium rounded to 2 decimals."""

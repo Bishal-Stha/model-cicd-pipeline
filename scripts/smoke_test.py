@@ -82,7 +82,12 @@ def run_smoke_test(base_url: str, timeout: float = 5.0) -> None:
         f"{base}/predict", method="POST", payload=GOLDEN_NON_SMOKER, timeout=timeout
     )
     assert status == 200, f"/predict (non-smoker) returned {status}: {pred_ns}"
-    for key in ("predicted_premium", "currency", "model_version", "synthetic_data_notice"):
+    for key in (
+        "predicted_premium",
+        "currency",
+        "model_version",
+        "synthetic_data_notice",
+    ):
         assert key in pred_ns, f"Missing key '{key}' in {pred_ns}"
     assert pred_ns["currency"] == "USD", f"Unexpected currency: {pred_ns}"
     ns_value = float(pred_ns["predicted_premium"])
@@ -98,7 +103,8 @@ def run_smoke_test(base_url: str, timeout: float = 5.0) -> None:
     assert sm_value - ns_value > 10000.0, (
         f"Expected smoker > non-smoker by >10000; got {sm_value} vs {ns_value}"
     )
-    print(f"[PASS] POST /predict (smoker) -> ${sm_value:.2f} (delta=${sm_value - ns_value:.2f})")
+    delta = sm_value - ns_value
+    print(f"[PASS] POST /predict (smoker) -> ${sm_value:.2f} (delta=${delta:.2f})")
 
     # 5. Invalid payload validation (422)
     status, err_body = request_json(
