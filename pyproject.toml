@@ -3,6 +3,14 @@ name = "model-cicd-pipeline"
 version = "1.0.0"
 description = "FastAPI synthetic insurance premium estimator with automated testing, hardened Docker build, and GitHub Actions CI/CD."
 requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.136.3",
+    "uvicorn==0.48.0",
+    "pydantic==2.13.4",
+    "numpy==2.4.6",
+    "scikit-learn==1.8.0",
+    "joblib==1.5.3",
+]
 
 [tool.ruff]
 target-version = "py311"
