@@ -30,3 +30,6 @@ artifacts/
 .DS_Store
 .vscode/
 .idea/
+
+# Vercel
+.vercel

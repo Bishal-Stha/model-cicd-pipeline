@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -42,10 +43,22 @@ class ModelService:
                 raise FileNotFoundError(
                     f"Model artifact not found at {self.model_path}"
                 )
-            train_and_save(
-                model_path=self.model_path,
-                model_version=self.model_version,
-            )
+            if os.getenv("VERCEL"):
+                self.model_path = Path("/tmp/model.joblib")
+            if not self.model_path.exists():
+                try:
+                    train_and_save(
+                        model_path=self.model_path,
+                        model_version=self.model_version,
+                    )
+                except OSError:
+                    # Fallback to /tmp if the target directory is read-only.
+                    self.model_path = Path("/tmp/model.joblib")
+                    if not self.model_path.exists():
+                        train_and_save(
+                            model_path=self.model_path,
+                            model_version=self.model_version,
+                        )
 
         bundle = joblib.load(self.model_path)
         self._pipeline = bundle["pipeline"]
