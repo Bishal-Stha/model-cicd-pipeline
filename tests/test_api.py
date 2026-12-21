@@ -18,6 +18,14 @@ def client(tmp_path: Path) -> Iterator[TestClient]:
         yield test_client
 
 
+def test_root_returns_html_demo_page(client: TestClient) -> None:
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "Insurance Premium Estimator (Synthetic Demo)" in response.text
+    assert 'fetch("/predict"' in response.text
+
+
 def test_health_endpoint(client: TestClient) -> None:
     response = client.get("/health")
     assert response.status_code == 200
