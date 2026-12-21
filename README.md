@@ -2,6 +2,18 @@
 
 A small FastAPI service that predicts insurance premiums from **synthetic** sample data, wrapped with automated tests, a hardened Docker build, a golden-input smoke test, and a GitHub Actions CI/CD pipeline.
 
+## Live demo (Vercel)
+
+Live API base URL: `https://model-cicd-pipeline.vercel.app`
+
+```bash
+curl https://model-cicd-pipeline.vercel.app/health
+
+curl -X POST https://model-cicd-pipeline.vercel.app/predict \
+  -H "Content-Type: application/json" \
+  -d '{"age":32,"bmi":24.5,"children":1,"smoker":"no","region":"northwest"}'
+```
+
 ## Endpoints
 
 | Method | Path | Purpose |
